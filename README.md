@@ -11,6 +11,7 @@ die Ergebnisse erscheinen im Lernmonitor (`../learning_monitor`).
 | [`jaj_battery/`](jaj_battery/) | Johann und Johanna Gedächtnistest (`JAJ`), visuell-räumliches Arbeitsgedächtnis, adaptiv | Matrikelnummer → Begrüßung, Übung, 16 Items → Schluss | `JAJ$ability` (IRT-Fähigkeitswert) |
 | [`bds_battery/`](bds_battery/) | Backwards Digit Span (`BDS`), Ziffernfolgen rückwärts | Matrikelnummer → Begrüßung, Übung, 18 Items → Schluss | `BDS$score` (Anteil richtiger Antworten, 0–1) |
 | [`tom_battery/`](tom_battery/) | Fragebogen zur Selbsttheorie der Musikalität (`psyquest::TOM`), 12 Items | Matrikelnummer → Durchgang (1, 2, 3, 4 oder öfter) → Instruktion, 12 Items → Schluss | `TOM$Incremental`, `TOM$Entity` (Skalenmittel 1–5), Durchgang `TOM_RUN$run` |
+| [`miq_battery/`](miq_battery/) | Intelligenztest (`MIQ`), adaptiv | Matrikelnummer → Durchgang (1, 2, 3, 4 oder öfter) → Begrüßung, Übung, 12 Items → Schluss | `MIQ$ability` (IRT-Fähigkeitswert), Durchgang `MIQ_RUN$run` |
 
 - Standardlänge der Pakete, keine Rückmeldung im Test, Ansprache mit „Du“
   (der TOM-Text selbst ist die psyquest-Fassung mit kleinem „du“).
@@ -18,6 +19,11 @@ die Ergebnisse erscheinen im Lernmonitor (`../learning_monitor`).
   am Ende. Sie geben an, zum wievielten Mal, das letzte Jahr eingerechnet.
   Der Monitor zeigt den Durchgang in der Übersicht; Anfang und Ende bestimmt
   er aber aus der Uhrzeit, nicht aus der Angabe.
+- Den MIQ machen die Studierenden einmal, mit 12 Items (Paket-Standard: 5)
+  und immer mit Übung. Auch hier geben sie an, zum wievielten
+  Mal, alle früheren Male eingerechnet. MIQ ist nicht öffentlich und nur auf
+  dem Dots-Server installiert; lokal zeigt die App an seiner Stelle eine
+  Platzhalterseite.
 - Die ID ist die Matrikelnummer, wie in den Lernprotokollen. Eine eigene
   ID-Seite ersetzt `get_p_id()`, damit eine Wiederholung eine neue Sitzung
   beginnt, statt die alte fortzusetzen.
@@ -32,15 +38,18 @@ Arbeitsverzeichnis ist die Projektwurzel:
 shiny::runApp("jaj_battery")
 shiny::runApp("bds_battery")
 shiny::runApp("tom_battery")
+shiny::runApp("miq_battery")
 ```
 
 Benötigte Pakete: `psychTestR`, `psychTestRCAT`, `JAJ`, `BDS`, `psyquest`
-(GitHub: `klausfrieler/JAJ`, `klausfrieler/BDS`, `klausfrieler/psyquest`).
+(GitHub: `klausfrieler/JAJ`, `klausfrieler/BDS`, `klausfrieler/psyquest`),
+für den MIQ zusätzlich `MIQ` (nicht öffentlich, nur auf dem Server).
 
 ## Dots-Server
 
 Die Apps laufen unter `/musikalische_entwicklung_messen/JAJ/`,
-`/musikalische_entwicklung_messen/BDS/` und `/musikalische_entwicklung_messen/TOM/`.
+`/musikalische_entwicklung_messen/BDS/`, `/musikalische_entwicklung_messen/TOM/`
+und `/musikalische_entwicklung_messen/MIQ/`.
 Schritt für Schritt: [DEPLOY.md](DEPLOY.md).
 
 - Admin-Passwort wie bei den Lernprotokollen aus `PROTOCOL_ADMIN_PASSWORD`

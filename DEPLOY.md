@@ -132,8 +132,9 @@ cd /srv/shiny-server/Seminar2627_batteries && sudo git pull
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/jaj_battery/ /srv/shiny-server/musikalische_entwicklung_messen/JAJ/
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/bds_battery/ /srv/shiny-server/musikalische_entwicklung_messen/BDS/
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/tom_battery/ /srv/shiny-server/musikalische_entwicklung_messen/TOM/
-sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/JAJ /srv/shiny-server/musikalische_entwicklung_messen/BDS /srv/shiny-server/musikalische_entwicklung_messen/TOM
-sudo touch /srv/shiny-server/musikalische_entwicklung_messen/JAJ/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/BDS/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/TOM/restart.txt
+sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/miq_battery/ /srv/shiny-server/musikalische_entwicklung_messen/MIQ/
+sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/JAJ /srv/shiny-server/musikalische_entwicklung_messen/BDS /srv/shiny-server/musikalische_entwicklung_messen/TOM /srv/shiny-server/musikalische_entwicklung_messen/MIQ
+sudo touch /srv/shiny-server/musikalische_entwicklung_messen/JAJ/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/BDS/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/TOM/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/MIQ/restart.txt
 ```
 
 `--exclude output` sorgt dafür, dass erhobene Daten erhalten bleiben.
@@ -215,6 +216,58 @@ Nur solange noch keine Studierenden den TOM ausgefüllt haben:
 
 ```bash
 sudo rm -rf /srv/shiny-server/musikalische_entwicklung_messen/TOM/output
+```
+
+## MIQ-Test ergänzen
+
+Ziel-URL: `http://<Server>:3838/musikalische_entwicklung_messen/MIQ/`
+
+### 1. Code holen und Paket prüfen *(harmlos, nur lesen)*
+
+```bash
+cd /srv/shiny-server/Seminar2627_batteries && sudo git pull
+Rscript -e 'packageVersion("MIQ"); args(MIQ::MIQ)'
+```
+
+Erwartet: eine Versionsnummer; `args(MIQ::MIQ)` enthält `num_items`,
+`take_training`, `with_welcome`, `with_finish` und `feedback_page`
+(geprüft mit MIQ 1.0.13). Fehlt eines
+davon, nicht weitermachen (die App bricht sonst beim Start ab).
+
+### 2. App kopieren und laden *(harmlos)*
+
+```bash
+sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/miq_battery/ /srv/shiny-server/musikalische_entwicklung_messen/MIQ/
+sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/MIQ
+sudo touch /srv/shiny-server/musikalische_entwicklung_messen/MIQ/restart.txt
+```
+
+### 3. Im Browser ausprobieren
+
+Mit der Test-ID `99999999` einmal ganz durchlaufen. Prüfen: Durchgangsfrage,
+dann der echte MIQ (nicht die Platzhalterseite „Das Paket MIQ ist auf diesem
+Rechner nicht installiert“), Übung, 12 Items, keine Rückmeldung, am Ende
+„Deine Ergebnisse wurden gespeichert“. Danach:
+
+```bash
+ls /srv/shiny-server/musikalische_entwicklung_messen/MIQ/output/results
+```
+
+### 4. Lernmonitor
+
+Der Monitor kennt `MIQ$ability` und `MIQ_RUN$run` schon, eine Änderung am
+Monitor ist nicht nötig. Steht in `/home/shiny/.Renviron` eine feste Liste
+`MONITOR_TEST_DIRS` (siehe TOM, Schritt 4), den MIQ-Pfad mit `;` anfügen
+oder die Zeile löschen, dann den Monitor mit `restart.txt` neu laden. Mit
+`99999999` anmelden: In der Übersicht steht „Intelligenz (MIQ)“ mit
+Durchgang.
+
+### 5. Testdaten löschen *(löscht Daten!)*
+
+Nur solange noch keine Studierenden den MIQ gemacht haben:
+
+```bash
+sudo rm -rf /srv/shiny-server/musikalische_entwicklung_messen/MIQ/output
 ```
 
 ## Fehlersuche
