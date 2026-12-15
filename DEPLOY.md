@@ -133,8 +133,9 @@ sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/jaj_batte
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/bds_battery/ /srv/shiny-server/musikalische_entwicklung_messen/BDS/
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/tom_battery/ /srv/shiny-server/musikalische_entwicklung_messen/TOM/
 sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/miq_battery/ /srv/shiny-server/musikalische_entwicklung_messen/MIQ/
-sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/JAJ /srv/shiny-server/musikalische_entwicklung_messen/BDS /srv/shiny-server/musikalische_entwicklung_messen/TOM /srv/shiny-server/musikalische_entwicklung_messen/MIQ
-sudo touch /srv/shiny-server/musikalische_entwicklung_messen/JAJ/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/BDS/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/TOM/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/MIQ/restart.txt
+sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/perception_battery/ /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/
+sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/JAJ /srv/shiny-server/musikalische_entwicklung_messen/BDS /srv/shiny-server/musikalische_entwicklung_messen/TOM /srv/shiny-server/musikalische_entwicklung_messen/MIQ /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION
+sudo touch /srv/shiny-server/musikalische_entwicklung_messen/JAJ/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/BDS/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/TOM/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/MIQ/restart.txt /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/restart.txt
 ```
 
 `--exclude output` sorgt dafür, dass erhobene Daten erhalten bleiben.
@@ -277,4 +278,60 @@ App zeigt „An error has occurred“:
 ```bash
 ls -t /var/log/shiny-server/ | head -5
 sudo tail -50 /var/log/shiny-server/<neueste Datei>
+```
+
+## Wahrnehmungsbatterie (PERCEPTION) ergänzen
+
+Ziel-URL: `http://<Server>:3838/musikalische_entwicklung_messen/PERCEPTION/`
+
+### 1. Code holen und Pakete prüfen *(harmlos, nur lesen)*
+
+```bash
+cd /srv/shiny-server/Seminar2627_batteries && sudo git pull
+Rscript -e 'packageVersion("cabat"); packageVersion("RAT"); packageVersion("mpt"); args(RAT::RAT)'
+```
+
+Erwartet: drei Versionsnummern (lokal geprüft mit cabat 0.12.1, RAT 0.1.6,
+mpt 0.14.0); `args(RAT::RAT)` enthält `with_welcome` und `with_finish`.
+Die JMS-Batterie nutzt dieselben drei Pakete, sie sollten also schon
+installiert sein. Fehlt eines, **nicht selbst installieren**, sondern
+melden (geteilte Bibliothek).
+
+### 2. App kopieren und laden *(harmlos)*
+
+```bash
+sudo rsync -a --exclude output /srv/shiny-server/Seminar2627_batteries/perception_battery/ /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/
+sudo chown -R shiny:shiny /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION
+sudo touch /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/restart.txt
+```
+
+### 3. Im Browser ausprobieren
+
+Mit Kopfhörern und der Test-ID `99999999`:
+
+1. Durchlaufen bis in den zweiten Test (RAT), dort den Tab schließen.
+2. Neu öffnen, wieder `99999999` eingeben: Es muss die Lautstärkeseite und
+   dann „Teil 2 von 3“ kommen (nicht die Begrüßung und nicht BAT).
+3. Bis zum Ende durchlaufen: Rückmeldung mit drei Prozenträngen.
+4. Noch einmal `99999999` eingeben: Jetzt beginnt ein neuer Durchgang mit
+   der Begrüßung.
+
+```bash
+ls /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/output/results
+```
+
+### 4. Lernmonitor
+
+Den Monitor auf den neuen Stand bringen (MPT-Eintrag in `R/test_data.R`),
+so wie er bisher deployt wurde (`git pull`, dann `restart.txt`). Steht in
+`/home/shiny/.Renviron` eine feste Liste `MONITOR_TEST_DIRS`, den
+PERCEPTION-Pfad mit `;` anfügen oder die Zeile löschen. Mit `99999999`
+anmelden: In der Übersicht stehen BAT, RAT und MPT.
+
+### 5. Testdaten löschen *(löscht Daten!)*
+
+Nur solange noch keine Studierenden die Batterie gemacht haben:
+
+```bash
+sudo rm -rf /srv/shiny-server/musikalische_entwicklung_messen/PERCEPTION/output
 ```

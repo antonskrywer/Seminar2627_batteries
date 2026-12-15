@@ -12,6 +12,21 @@ die Ergebnisse erscheinen im Lernmonitor (`../learning_monitor`).
 | [`bds_battery/`](bds_battery/) | Backwards Digit Span (`BDS`), Ziffernfolgen rückwärts | Matrikelnummer → Begrüßung, Übung, 18 Items → Schluss | `BDS$score` (Anteil richtiger Antworten, 0–1) |
 | [`tom_battery/`](tom_battery/) | Fragebogen zur Selbsttheorie der Musikalität (`psyquest::TOM`), 12 Items | Matrikelnummer → Durchgang (1, 2, 3, 4 oder öfter) → Instruktion, 12 Items → Schluss | `TOM$Incremental`, `TOM$Entity` (Skalenmittel 1–5), Durchgang `TOM_RUN$run` |
 | [`miq_battery/`](miq_battery/) | Intelligenztest (`MIQ`), adaptiv | Matrikelnummer → Durchgang (1, 2, 3, 4 oder öfter) → Begrüßung, Übung, 12 Items → Schluss | `MIQ$ability` (IRT-Fähigkeitswert), Durchgang `MIQ_RUN$run` |
+| [`perception_battery/`](perception_battery/) | Hausaufgabe: drei adaptive Hörtests, Beat-Wahrnehmung (`cabat`, 20 Items), Rhythmuswahrnehmung (`RAT`, 14 Items), Intonationswahrnehmung (`mpt`, 20 Items) | Matrikelnummer → Begrüßung, Kopfhörer-Hinweis, Lautstärke → je Test „Teil x von 3“, Übung, Items → Rückmeldung (Prozentrang je Test) | `BAT$ability`, `RAT$ability`, `MPT$ability` (IRT-Fähigkeitswerte) |
+
+### Besonderheiten der Wahrnehmungsbatterie
+
+- Sie ist eine Hausaufgabe (eigenes Gerät, Kopfhörer). Wer abbricht, macht
+  mit derselben Matrikelnummer weiter, wenn die letzte Sitzung nicht beendet
+  und höchstens 7 Tage alt ist (`resume_days` in `app.R`). Fortgesetzt wird
+  beim ersten noch nicht gespeicherten Test, der von vorn beginnt; vorher
+  kommt noch einmal die Lautstärkeseite. Die Logik stammt aus `jmsbattery`
+  0.3.1 (Resume-Punkte statt psychTestRs rohem Element-Index).
+- Nach einer beendeten Sitzung beginnt dieselbe Matrikelnummer einen neuen
+  Durchgang (eigene Ergebnisdatei).
+- Die Rückmeldung am Ende zeigt pro Test den Prozentrang
+  `pnorm(ability)` (1–99). Das ist eine Näherung an die
+  Kalibrierungsstichprobe des Tests, kein Vergleich mit dem Seminar.
 
 - Standardlänge der Pakete, keine Rückmeldung im Test, Ansprache mit „Du“
   (der TOM-Text selbst ist die psyquest-Fassung mit kleinem „du“).
@@ -39,17 +54,21 @@ shiny::runApp("jaj_battery")
 shiny::runApp("bds_battery")
 shiny::runApp("tom_battery")
 shiny::runApp("miq_battery")
+shiny::runApp("perception_battery")
 ```
 
 Benötigte Pakete: `psychTestR`, `psychTestRCAT`, `JAJ`, `BDS`, `psyquest`
 (GitHub: `klausfrieler/JAJ`, `klausfrieler/BDS`, `klausfrieler/psyquest`),
-für den MIQ zusätzlich `MIQ` (nicht öffentlich, nur auf dem Server).
+für den MIQ zusätzlich `MIQ` (nicht öffentlich, nur auf dem Server), für die
+Wahrnehmungsbatterie `cabat`, `RAT` und `mpt` (GitHub: `pmcharrison/cabat`,
+`klausfrieler/RAT`, `pmcharrison/mpt`).
 
 ## Dots-Server
 
 Die Apps laufen unter `/musikalische_entwicklung_messen/JAJ/`,
-`/musikalische_entwicklung_messen/BDS/`, `/musikalische_entwicklung_messen/TOM/`
-und `/musikalische_entwicklung_messen/MIQ/`.
+`/musikalische_entwicklung_messen/BDS/`, `/musikalische_entwicklung_messen/TOM/`,
+`/musikalische_entwicklung_messen/MIQ/` und
+`/musikalische_entwicklung_messen/PERCEPTION/`.
 Schritt für Schritt: [DEPLOY.md](DEPLOY.md).
 
 - Admin-Passwort wie bei den Lernprotokollen aus `PROTOCOL_ADMIN_PASSWORD`
